@@ -147,6 +147,7 @@ type Logging struct {
 type AuthConfig struct {
 	DomainAutoMembers *[]string `json:"domainAutoMembers,omitempty"`
 	SamlOnly          *bool     `json:"samlOnly,omitempty"`
+	AllowedProviders  *[]string `json:"allowedProviders,omitempty"` // Enum: "email", "github", "google", "microsoft"
 }
 
 // Observability - Observability

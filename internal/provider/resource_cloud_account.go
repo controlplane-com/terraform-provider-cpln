@@ -164,8 +164,8 @@ func (car *CloudAccountResource) Schema(ctx context.Context, req resource.Schema
 							Optional:    true,
 							Validators: []validator.String{
 								stringvalidator.RegexMatches(
-									regexp.MustCompile(`[a-z]([a-z]|-|[0-9])+`),
-									"must be a valid project id",
+									regexp.MustCompile(`^[a-z][-a-z0-9]{4,28}[a-z0-9]$`),
+									"must be a valid project id: lowercase letters, digits and hyphens only, starting with a letter and not ending with a hyphen",
 								),
 								stringvalidator.LengthBetween(6, 30),
 							},

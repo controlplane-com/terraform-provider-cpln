@@ -55,12 +55,14 @@ func (odst *OrgDataSourceTest) NewDefaultScenario() []resource.TestStep {
 	dataSourceName := "new"
 
 	// Build test steps
-	_, initialStep := odst.BuildDefaultTestStep(dataSourceName)
+	initialConfig, initialStep := odst.BuildDefaultTestStep(dataSourceName)
+	allowedProvidersStep := odst.BuildAllowedProvidersTestStep(initialConfig)
 
 	// Return the complete test steps
 	return []resource.TestStep{
 		// Read
 		initialStep,
+		allowedProvidersStep,
 	}
 }
 
@@ -96,6 +98,24 @@ func (odst *OrgDataSourceTest) BuildDefaultTestStep(dataSourceName string) (OrgD
 	}
 }
 
+// BuildAllowedProvidersTestStep returns a test step that reads an org with allowed sign-in providers.
+func (odst *OrgDataSourceTest) BuildAllowedProvidersTestStep(c OrgDataSourceTestCase) resource.TestStep {
+	// Initialize and return the test step
+	return resource.TestStep{
+		Config: odst.AllowedProvidersHcl(c),
+		Check: resource.ComposeAggregateTestCheckFunc(
+			c.GetDefaultChecks(c.Description, "0"),
+			c.TestCheckNestedBlocks("auth_config", []map[string]interface{}{
+				{
+					"domain_auto_members": []string{},
+					"saml_only":           "false",
+					"allowed_providers":   []string{"google", "microsoft"},
+				},
+			}),
+		),
+	}
+}
+
 // Configs //
 
 // DefaultHcl returns a data source HCL.
@@ -103,6 +123,27 @@ func (odst *OrgDataSourceTest) DefaultHcl(c OrgDataSourceTestCase) string {
 	return fmt.Sprintf(`
 data "cpln_org" "%s" {}
 `, c.ResourceName)
+}
+
+// AllowedProvidersHcl returns a data source HCL that reads an org with allowed sign-in providers.
+func (odst *OrgDataSourceTest) AllowedProvidersHcl(c OrgDataSourceTestCase) string {
+	return fmt.Sprintf(`
+resource "cpln_org" "%s" {
+  auth_config {
+    allowed_providers = ["google", "microsoft"]
+  }
+
+  observability {
+    logs_retention_days    = 30
+    metrics_retention_days = 30
+    traces_retention_days  = 30
+  }
+}
+
+data "cpln_org" "%s" {
+  depends_on = [cpln_org.%s]
+}
+`, c.ResourceName, c.ResourceName, c.ResourceName)
 }
 
 /*** Data Source Test Case ***/

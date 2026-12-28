@@ -12,6 +12,7 @@ import (
 type AuthConfigModel struct {
 	DomainAutoMembers types.Set  `tfsdk:"domain_auto_members"`
 	SamlOnly          types.Bool `tfsdk:"saml_only"`
+	AllowedProviders  types.Set  `tfsdk:"allowed_providers"`
 }
 
 func (a AuthConfigModel) AttributeTypes() attr.Type {
@@ -19,6 +20,7 @@ func (a AuthConfigModel) AttributeTypes() attr.Type {
 		AttrTypes: map[string]attr.Type{
 			"domain_auto_members": types.SetType{ElemType: types.StringType},
 			"saml_only":           types.BoolType,
+			"allowed_providers":   types.SetType{ElemType: types.StringType},
 		},
 	}
 }

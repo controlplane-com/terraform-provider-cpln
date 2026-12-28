@@ -1391,7 +1391,7 @@ resource "cpln_mk8s" "generic" {
         acceptance_test     = "true"
     }
 
-    version = "1.28.4"
+    version = "1.34.2"
 
     firewall {
         source_cidr = "192.168.1.255/32"
@@ -1686,7 +1686,7 @@ resource "cpln_mk8s" "hetzner" {
         acceptance_test     = "true"
     }
 
-    version = "1.28.4"
+    version = "1.34.2"
 
     firewall {
         source_cidr = "192.168.1.255/32"
@@ -2025,7 +2025,7 @@ resource "cpln_mk8s" "aws" {
         acceptance_test     = "true"
     }
 
-    version = "1.28.4"
+    version = "1.34.2"
 
     firewall {
         source_cidr = "192.168.1.255/32"
@@ -2383,7 +2383,7 @@ resource "cpln_mk8s" "linode" {
         acceptance_test     = "true"
     }
 
-    version = "1.28.4"
+    version = "1.34.2"
 
     firewall {
         source_cidr = "192.168.1.255/32"
@@ -2415,7 +2415,7 @@ resource "cpln_mk8s" "linode" {
             }
 
             server_type    = "g6-nanode-1"
-            override_image = "linode/debian11"
+            override_image = "linode/debian13"
             subnet_id      = "90623"
             min_size 	   = 0
             max_size 	   = 0
@@ -2698,7 +2698,7 @@ resource "cpln_mk8s" "oblivus" {
         acceptance_test     = "true"
     }
 
-    version = "1.28.4"
+    version = "1.34.2"
 
     firewall {
         source_cidr = "192.168.1.255/32"
@@ -3322,7 +3322,7 @@ resource "cpln_mk8s" "paperspace" {
         acceptance_test     = "true"
     }
 
-    version = "1.28.4"
+    version = "1.34.2"
 
     firewall {
         source_cidr = "192.168.1.255/32"
@@ -3930,7 +3930,7 @@ resource "cpln_mk8s" "triton" {
         acceptance_test     = "true"
     }
 
-    version = "1.28.4"
+    version = "1.34.2"
 	
     firewall {
         source_cidr = "192.168.1.255/32"
@@ -4255,7 +4255,7 @@ resource "cpln_mk8s" "triton" {
         acceptance_test     = "true"
     }
 
-    version = "1.28.4"
+    version = "1.34.2"
 	
     firewall {
         source_cidr = "192.168.1.255/32"
@@ -4580,7 +4580,7 @@ resource "cpln_mk8s" "triton" {
         acceptance_test     = "true"
     }
 
-    version = "1.28.4"
+    version = "1.34.2"
 	
     firewall {
         source_cidr = "192.168.1.255/32"
@@ -4928,7 +4928,7 @@ resource "cpln_mk8s" "azure" {
         acceptance_test     = "true"
     }
 
-    version = "1.32.1"
+    version = "1.34.2"
 
     firewall {
         source_cidr = "192.168.1.255/32"
@@ -5190,7 +5190,7 @@ resource "cpln_mk8s" "gcp-provider" {
         acceptance_test     = "true"
     }
 
-    version = "1.28.4"
+    version = "1.34.2"
 
     firewall {
         source_cidr = "192.168.1.255/32"
@@ -5524,7 +5524,7 @@ resource "cpln_mk8s" "digital-ocean-provider" {
         acceptance_test     = "true"
     }
 
-    version = "1.28.4"
+    version = "1.34.2"
 	
     firewall {
         source_cidr = "192.168.1.255/32"

@@ -1,10 +1,18 @@
 package cpln
 
 import (
+	"context"
 	"errors"
 	"fmt"
+	"regexp"
+	"strings"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-framework/path"
+	fwresource "github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
@@ -17,6 +25,53 @@ type CloudAccountResourceTest struct {
 	name         string
 	data         string
 	updateData   string
+}
+
+/*** Unit Tests ***/
+
+// TestCloudAccountGcpProjectIdValidation verifies which GCP project IDs are accepted at plan time.
+func TestCloudAccountGcpProjectIdValidation(t *testing.T) {
+	// Define the table of cases
+	cases := []struct {
+		name      string
+		projectId string
+		wantErr   bool
+	}{
+		{name: "letters, digits and hyphens", projectId: "coke-267310"},
+		{name: "shortest length", projectId: "abcde1"},
+		{name: "longest length", projectId: strings.Repeat("a", 30)},
+		{name: "too short", projectId: "abcde", wantErr: true},
+		{name: "too long", projectId: strings.Repeat("a", 31), wantErr: true},
+		{name: "underscore", projectId: "cpln_gcp_project", wantErr: true},
+		{name: "uppercase letter", projectId: "cpln-Project", wantErr: true},
+		{name: "leading digit", projectId: "1cpln-project", wantErr: true},
+		{name: "trailing hyphen", projectId: "cpln-project-", wantErr: true},
+		{name: "trailing newline", projectId: "cpln-project\n", wantErr: true},
+	}
+
+	// Load the validators from the resource schema
+	ctx := context.Background()
+	schemaResp := fwresource.SchemaResponse{}
+	NewCloudAccountResource().Schema(ctx, fwresource.SchemaRequest{}, &schemaResp)
+	gcp := schemaResp.Schema.Blocks["gcp"].(schema.ListNestedBlock)
+	projectId := gcp.NestedObject.Attributes["project_id"].(schema.StringAttribute)
+
+	// Run each case
+	for _, tc := range cases {
+		// Run the case as a subtest
+		t.Run(tc.name, func(t *testing.T) {
+			// Run every validator against the value
+			resp := validator.StringResponse{}
+			for _, v := range projectId.Validators {
+				v.ValidateString(ctx, validator.StringRequest{Path: path.Root("gcp"), ConfigValue: types.StringValue(tc.projectId)}, &resp)
+			}
+
+			// Verify the value is accepted or refused as expected
+			if got := resp.Diagnostics.HasError(); got != tc.wantErr {
+				t.Fatalf("refused = %t, want %t: %v", got, tc.wantErr, resp.Diagnostics)
+			}
+		})
+	}
 }
 
 /*** Acceptance Test ***/
@@ -45,8 +100,8 @@ func TestAccControlPlaneCloudAccount_basic(t *testing.T) {
 	var gcp = CloudAccountResourceTest{
 		resourceName: "cpln_cloud_account.gcp",
 		name:         "cloud-account-gcp" + acctest.RandStringFromCharSet(10, acctest.CharSetAlphaNum),
-		data:         "cpln_gcp_project",
-		updateData:   "cpln_gcp_project_updated",
+		data:         "cpln-gcp-project",
+		updateData:   "cpln-gcp-project-updated",
 	}
 
 	var ngs = CloudAccountResourceTest{
@@ -62,6 +117,11 @@ func TestAccControlPlaneCloudAccount_basic(t *testing.T) {
 		ProtoV6ProviderFactories: GetProviderServer(),
 		CheckDestroy:             testAccCheckControlPlaneCloudAccountCheckDestroy,
 		Steps: []resource.TestStep{
+			// Reject a GCP project ID the API does not accept
+			{
+				Config:      testAccControlPlaneCloudAccountInvalidGcpProjectId(gcp),
+				ExpectError: regexp.MustCompile(`must\s+be\s+a\s+valid\s+project\s+id`),
+			},
 			// Create and Read testing
 			{
 				Config: testAccControlPlaneCloudAccountCreateRequiredOnly(aws, azure, gcp, ngs),
@@ -411,6 +471,19 @@ func testAccCheckControlPlaneCloudAccountExists(resourceName string, cloudAccoun
 }
 
 /*** Configs ***/
+
+// testAccControlPlaneCloudAccountInvalidGcpProjectId constructs HCL for a GCP cloud account whose project ID contains underscores.
+func testAccControlPlaneCloudAccountInvalidGcpProjectId(gcp CloudAccountResourceTest) string {
+	return fmt.Sprintf(`
+resource "cpln_cloud_account" "gcp" {
+  name = "%s"
+
+  gcp {
+    project_id = "cpln_gcp_project"
+  }
+}
+`, gcp.name)
+}
 
 // testAccControlPlaneCloudAccountCreateRequiredOnly constructs HCL for creating cloud accounts with only required fields for AWS, Azure, GCP, and NGS.
 func testAccControlPlaneCloudAccountCreateRequiredOnly(aws CloudAccountResourceTest, azure CloudAccountResourceTest, gcp CloudAccountResourceTest, ngs CloudAccountResourceTest) string {

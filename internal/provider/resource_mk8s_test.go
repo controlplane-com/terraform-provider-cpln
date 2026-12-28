@@ -60,7 +60,8 @@ func NewMk8sResourceTest() Mk8sResourceTest {
 	steps = append(steps, resourceTest.NewMk8sLinodeProviderScenario()...)
 	steps = append(steps, resourceTest.NewMk8sOblivusProviderScenario()...)
 	steps = append(steps, resourceTest.NewMk8sLambdalabsProviderScenario()...)
-	steps = append(steps, resourceTest.NewMk8sPaperspaceProviderScenario()...)
+	// Disabled while the Paperspace API answers every request with 403, see https://status.paperspace.com
+	// steps = append(steps, resourceTest.NewMk8sPaperspaceProviderScenario()...)
 	steps = append(steps, resourceTest.NewMk8sEphemeralProviderScenario()...)
 	steps = append(steps, resourceTest.NewMk8sTritonProviderScenario()...)
 	steps = append(steps, resourceTest.NewMk8sAzureProviderScenario()...)
@@ -424,7 +425,7 @@ func (mrt *Mk8sResourceTest) BuildGenericProviderTestStep(resourceName string, n
 		Config: mrt.GenericProviderRequiredOnlyHcl(c),
 		Check: resource.ComposeAggregateTestCheckFunc(
 			c.GetDefaultChecks(c.Description, "0"),
-			c.TestCheckResourceAttr("version", "1.28.4"),
+			c.TestCheckResourceAttr("version", "1.34.2"),
 			c.TestCheckNestedBlocks("firewall", []map[string]interface{}{
 				{
 					"source_cidr": "0.0.0.0/0",
@@ -457,7 +458,7 @@ func (mrt *Mk8sResourceTest) BuildGenericProviderUpdate1TestStep(initialCase Pro
 		Config: mrt.GenericProviderUpdate1Hcl(c),
 		Check: resource.ComposeAggregateTestCheckFunc(
 			c.GetDefaultChecks(c.DescriptionUpdate, "3"),
-			c.TestCheckResourceAttr("version", "1.28.4"),
+			c.TestCheckResourceAttr("version", "1.34.2"),
 			c.TestCheckNestedBlocks("firewall", []map[string]interface{}{
 				{
 					"source_cidr": "192.168.1.255/32",
@@ -508,7 +509,7 @@ func (mrt *Mk8sResourceTest) BuildGenericProviderUpdate2TestStep(initialCase Pro
 		Config: mrt.GenericProviderUpdate2Hcl(c),
 		Check: resource.ComposeAggregateTestCheckFunc(
 			c.GetDefaultChecks(c.DescriptionUpdate, "3"),
-			c.TestCheckResourceAttr("version", "1.28.4"),
+			c.TestCheckResourceAttr("version", "1.34.2"),
 			resource.TestCheckNoResourceAttr(c.ResourceAddress, "add_ons.0.byok.config.maintainer.env.%"),
 			resource.TestCheckNoResourceAttr(c.ResourceAddress, "generic_provider.0.node_pool.0.max_pods"),
 			c.TestCheckNestedBlocks("firewall", []map[string]interface{}{
@@ -580,7 +581,7 @@ func (mrt *Mk8sResourceTest) BuildGenericProviderUpdate3TestStep(initialCase Pro
 		Config: mrt.GenericProviderUpdate3Hcl(c),
 		Check: resource.ComposeAggregateTestCheckFunc(
 			c.GetDefaultChecks(c.DescriptionUpdate, "3"),
-			c.TestCheckResourceAttr("version", "1.28.4"),
+			c.TestCheckResourceAttr("version", "1.34.2"),
 			c.TestCheckResourceAttr("add_ons.0.byok.config.maintainer.env.%", "1"),
 			c.TestCheckResourceAttr("add_ons.0.byok.config.maintainer.env.RESIZE_SKIP_NAMESPACES", "longhorn-system"),
 			c.TestCheckNestedBlocks("firewall", []map[string]interface{}{
@@ -717,7 +718,7 @@ func (mrt *Mk8sResourceTest) BuildHetznerProviderTestStep(resourceName string, n
 		Config: mrt.HetznerProviderHcl(c),
 		Check: resource.ComposeAggregateTestCheckFunc(
 			c.GetDefaultChecks(c.DescriptionUpdate, "3"),
-			c.TestCheckResourceAttr("version", "1.28.4"),
+			c.TestCheckResourceAttr("version", "1.34.2"),
 			c.TestCheckNestedBlocks("firewall", []map[string]interface{}{
 				{
 					"source_cidr": "192.168.1.255/32",
@@ -887,7 +888,7 @@ func (mrt *Mk8sResourceTest) BuildAwsProviderTestStep(resourceName string, name 
 		Config: mrt.AwsProviderHcl(c),
 		Check: resource.ComposeAggregateTestCheckFunc(
 			c.GetDefaultChecks(c.DescriptionUpdate, "3"),
-			c.TestCheckResourceAttr("version", "1.28.4"),
+			c.TestCheckResourceAttr("version", "1.34.2"),
 			c.TestCheckNestedBlocks("firewall", []map[string]interface{}{
 				{
 					"source_cidr": "192.168.1.255/32",
@@ -1067,7 +1068,7 @@ func (mrt *Mk8sResourceTest) BuildLinodeProviderTestStep(resourceName string, na
 		Config: mrt.LinodeProviderHcl(c),
 		Check: resource.ComposeAggregateTestCheckFunc(
 			c.GetDefaultChecks(c.DescriptionUpdate, "3"),
-			c.TestCheckResourceAttr("version", "1.32.1"),
+			c.TestCheckResourceAttr("version", "1.34.2"),
 			c.TestCheckNestedBlocks("firewall", []map[string]interface{}{
 				{
 					"source_cidr": "192.168.1.255/32",
@@ -1099,7 +1100,7 @@ func (mrt *Mk8sResourceTest) BuildLinodeProviderTestStep(resourceName string, na
 								},
 							},
 							"server_type":    "g6-nanode-1",
-							"override_image": "linode/debian11",
+							"override_image": "linode/debian13",
 							"subnet_id":      "90623",
 							"min_size":       0,
 							"max_size":       0,
@@ -1218,7 +1219,7 @@ func (mrt *Mk8sResourceTest) BuildOblivusProviderTestStep(resourceName string, n
 		Config: mrt.OblivusProviderHcl(c),
 		Check: resource.ComposeAggregateTestCheckFunc(
 			c.GetDefaultChecks(c.DescriptionUpdate, "3"),
-			c.TestCheckResourceAttr("version", "1.28.4"),
+			c.TestCheckResourceAttr("version", "1.34.2"),
 			c.TestCheckNestedBlocks("firewall", []map[string]interface{}{
 				{
 					"source_cidr": "192.168.1.255/32",
@@ -1371,7 +1372,7 @@ func (mrt *Mk8sResourceTest) BuildLambdalabsProviderTestStep(resourceName string
 		Config: mrt.LambdalabsProviderHcl(c),
 		Check: resource.ComposeAggregateTestCheckFunc(
 			c.GetDefaultChecks(c.DescriptionUpdate, "3"),
-			c.TestCheckResourceAttr("version", "1.28.4"),
+			c.TestCheckResourceAttr("version", "1.34.2"),
 			c.TestCheckNestedBlocks("firewall", []map[string]interface{}{
 				{
 					"source_cidr": "192.168.1.255/32",
@@ -1523,7 +1524,7 @@ func (mrt *Mk8sResourceTest) BuildPaperspaceProviderTestStep(resourceName string
 		Config: mrt.PaperspaceProviderHcl(c),
 		Check: resource.ComposeAggregateTestCheckFunc(
 			c.GetDefaultChecks(c.DescriptionUpdate, "3"),
-			c.TestCheckResourceAttr("version", "1.28.4"),
+			c.TestCheckResourceAttr("version", "1.34.2"),
 			c.TestCheckNestedBlocks("firewall", []map[string]interface{}{
 				{
 					"source_cidr": "192.168.1.255/32",
@@ -1804,7 +1805,7 @@ func (mrt *Mk8sResourceTest) BuildTritonProviderTestStep(resourceName string, na
 		Config: mrt.TritonProviderWithGatewayLoadBalancerHcl(c),
 		Check: resource.ComposeAggregateTestCheckFunc(
 			c.GetDefaultChecks(c.DescriptionUpdate, "3"),
-			c.TestCheckResourceAttr("version", "1.32.1"),
+			c.TestCheckResourceAttr("version", "1.34.2"),
 			c.TestCheckNestedBlocks("firewall", []map[string]interface{}{
 				{
 					"source_cidr": "192.168.1.255/32",
@@ -1962,7 +1963,7 @@ func (mrt *Mk8sResourceTest) BuildTritonProviderUpdate1TestStep(initialCase Prov
 		Config: mrt.TritonProviderWithNoneLoadBalancerHcl(c),
 		Check: resource.ComposeAggregateTestCheckFunc(
 			c.GetDefaultChecks(c.DescriptionUpdate, "3"),
-			c.TestCheckResourceAttr("version", "1.32.1"),
+			c.TestCheckResourceAttr("version", "1.34.2"),
 			c.TestCheckNestedBlocks("firewall", []map[string]interface{}{
 				{
 					"source_cidr": "192.168.1.255/32",
@@ -2120,7 +2121,7 @@ func (mrt *Mk8sResourceTest) BuildTritonProviderUpdate2TestStep(initialCase Prov
 		Config: mrt.TritonProviderWithManualLoadBalancerHcl(c),
 		Check: resource.ComposeAggregateTestCheckFunc(
 			c.GetDefaultChecks(c.DescriptionUpdate, "3"),
-			c.TestCheckResourceAttr("version", "1.32.1"),
+			c.TestCheckResourceAttr("version", "1.34.2"),
 			resource.TestCheckNoResourceAttr(c.ResourceAddress, "add_ons.0.metrics.0.kube_state_drop"),
 			resource.TestCheckNoResourceAttr(c.ResourceAddress, "add_ons.0.metrics.0.core_dns_drop"),
 			resource.TestCheckNoResourceAttr(c.ResourceAddress, "add_ons.0.metrics.0.kubelet_drop"),
@@ -2309,7 +2310,7 @@ func (mrt *Mk8sResourceTest) BuildAzureProviderTestStep(resourceName string, nam
 		Config: mrt.AzureProviderHcl(c),
 		Check: resource.ComposeAggregateTestCheckFunc(
 			c.GetDefaultChecks(c.DescriptionUpdate, "3"),
-			c.TestCheckResourceAttr("version", "1.32.1"),
+			c.TestCheckResourceAttr("version", "1.34.2"),
 			c.TestCheckNestedBlocks("firewall", []map[string]interface{}{
 				{
 					"source_cidr": "192.168.1.255/32",
@@ -2597,7 +2598,7 @@ func (mrt *Mk8sResourceTest) BuildGcpProviderTestStep(resourceName string, name 
 		Config: mrt.GcpProviderHcl(c),
 		Check: resource.ComposeAggregateTestCheckFunc(
 			c.GetDefaultChecks(c.DescriptionUpdate, "3"),
-			c.TestCheckResourceAttr("version", "1.28.4"),
+			c.TestCheckResourceAttr("version", "1.34.2"),
 			c.TestCheckNestedBlocks("firewall", []map[string]interface{}{
 				{
 					"source_cidr": "192.168.1.255/32",
@@ -2760,7 +2761,7 @@ func (mrt *Mk8sResourceTest) BuildGcpProviderUpdate1TestStep(initialCase Provide
 		Config: mrt.GcpProviderUpdate1Hcl(c),
 		Check: resource.ComposeAggregateTestCheckFunc(
 			c.GetDefaultChecks(c.DescriptionUpdate, "3"),
-			c.TestCheckResourceAttr("version", "1.28.4"),
+			c.TestCheckResourceAttr("version", "1.34.2"),
 			c.TestCheckNestedBlocks("firewall", []map[string]interface{}{
 				{
 					"source_cidr": "192.168.1.255/32",
@@ -2915,7 +2916,7 @@ func (mrt *Mk8sResourceTest) GenericProviderRequiredOnlyHcl(c Mk8sResourceTestCa
 	return fmt.Sprintf(`
 resource "cpln_mk8s" "%s" {
   name    = "%s"
-  version = "1.28.4"
+  version = "1.34.2"
 
   firewall {
     source_cidr = "0.0.0.0/0"
@@ -2942,7 +2943,7 @@ resource "cpln_mk8s" "%s" {
     "cpln/ignore"       = "true"
   }
 
-  version = "1.28.4"
+  version = "1.34.2"
 
   firewall {
     source_cidr = "192.168.1.255/32"
@@ -2991,7 +2992,7 @@ resource "cpln_mk8s" "%s" {
     "cpln/ignore"       = "true"
   }
 
-  version = "1.28.4"
+  version = "1.34.2"
 
   firewall {
     source_cidr = "192.168.1.255/32"
@@ -3060,7 +3061,7 @@ resource "cpln_mk8s" "%s" {
     "cpln/ignore"       = "true"
   }
 
-  version = "1.28.4"
+  version = "1.34.2"
 
   firewall {
     source_cidr = "192.168.1.255/32"
@@ -3365,7 +3366,7 @@ resource "cpln_mk8s" "%s" {
     "cpln/ignore"       = "true"
   }
 
-  version = "1.28.4"
+  version = "1.34.2"
 
   firewall {
     source_cidr = "192.168.1.255/32"
@@ -3697,7 +3698,7 @@ resource "cpln_mk8s" "%s" {
     "cpln/ignore"       = "true"
   }
 
-  version = "1.28.4"
+  version = "1.34.2"
 
   firewall {
     source_cidr = "192.168.1.255/32"
@@ -4039,7 +4040,7 @@ resource "cpln_mk8s" "%s" {
     "cpln/ignore"       = "true"
   }
 
-  version = "1.32.1"
+  version = "1.34.2"
 
   firewall {
     source_cidr = "192.168.1.255/32"
@@ -4071,7 +4072,7 @@ resource "cpln_mk8s" "%s" {
       }
 
       server_type    = "g6-nanode-1"
-      override_image = "linode/debian11"
+      override_image = "linode/debian13"
       subnet_id      = "90623"
       min_size 	   = 0
       max_size 	   = 0
@@ -4348,7 +4349,7 @@ resource "cpln_mk8s" "%s" {
     "cpln/ignore"       = "true"
   }
 
-  version = "1.28.4"
+  version = "1.34.2"
 
   firewall {
     source_cidr = "192.168.1.255/32"
@@ -4658,7 +4659,7 @@ resource "cpln_mk8s" "%s" {
     "cpln/ignore"       = "true"
   }
 
-  version = "1.28.4"
+  version = "1.34.2"
 
   firewall {
     source_cidr = "192.168.1.255/32"
@@ -4967,7 +4968,7 @@ resource "cpln_mk8s" "%s" {
     "cpln/ignore"       = "true"
   }
 
-  version = "1.28.4"
+  version = "1.34.2"
 
   firewall {
     source_cidr = "192.168.1.255/32"
@@ -5388,7 +5389,7 @@ resource "cpln_mk8s" "%s" {
     "cpln/ignore"       = "true"
   }
 
-  version = "1.32.1"
+  version = "1.34.2"
 
   firewall {
     source_cidr = "192.168.1.255/32"
@@ -5707,7 +5708,7 @@ resource "cpln_mk8s" "%s" {
     "cpln/ignore"       = "true"
   }
 
-  version = "1.32.1"
+  version = "1.34.2"
 
   firewall {
     source_cidr = "192.168.1.255/32"
@@ -6026,7 +6027,7 @@ resource "cpln_mk8s" "%s" {
     "cpln/ignore"       = "true"
   }
 
-  version = "1.32.1"
+  version = "1.34.2"
 
   firewall {
     source_cidr = "192.168.1.255/32"
@@ -6362,7 +6363,7 @@ resource "cpln_mk8s" "%s" {
     "cpln/ignore"       = "true"
   }
 
-  version = "1.32.1"
+  version = "1.34.2"
 
   firewall {
     source_cidr = "192.168.1.255/32"
@@ -6817,7 +6818,7 @@ resource "cpln_mk8s" "%s" {
     "cpln/ignore"       = "true"
   }
 
-  version = "1.28.4"
+  version = "1.34.2"
 
   firewall {
     source_cidr = "192.168.1.255/32"
@@ -7141,7 +7142,7 @@ resource "cpln_mk8s" "%s" {
     "cpln/ignore"       = "true"
   }
 
-  version = "1.28.4"
+  version = "1.34.2"
 
   firewall {
     source_cidr = "192.168.1.255/32"

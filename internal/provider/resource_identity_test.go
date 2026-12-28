@@ -517,7 +517,7 @@ resource "cpln_cloud_account" "gcp" {
   name = "tf-ca-gcp-${var.random_name}"
 
   gcp {
-    project_id = "cpln_gcp_project_1234"
+    project_id = "cpln-gcp-project-1234"
   }
 }
 
@@ -626,7 +626,7 @@ resource "cpln_cloud_account" "gcp" {
   name = "tf-ca-gcp-${var.random_name}"
 
   gcp {
-    project_id = "cpln_gcp_project_1234"
+    project_id = "cpln-gcp-project-1234"
   }
 }
 
