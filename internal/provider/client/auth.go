@@ -1,16 +1,17 @@
 package cpln
 
 import (
+	"bytes"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"log"
+	"net/http"
 	"strings"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
-	"github.com/imroc/req/v3"
 )
 
 // UnixTime represents a Unix timestamp.
@@ -91,18 +92,28 @@ func (c *Client) MakeAuthorizationHeader() error {
 
 // updateAccessToken uses the refresh token to obtain a new access token from the authentication service.
 func (c *Client) updateAccessToken() error {
-	// Initialize a new HTTP client based on default configuration
-	client := req.C()
-
 	// Construct the discovery endpoint URL
 	discoveryURL := c.HostURL + "/discovery"
 
-	// Send a GET request to retrieve endpoint metadata
-	resp, err := client.R().Get(discoveryURL)
+	// Build a GET request to retrieve endpoint metadata
+	discoveryReq, err := http.NewRequest(http.MethodGet, discoveryURL, nil)
+
+	// Return immediately if request creation fails
+	if err != nil {
+		return err
+	}
+
+	// Send the discovery request
+	discoveryBody, code, err := c.send(discoveryReq)
 
 	// Return on any network or request error
 	if err != nil {
 		return err
+	}
+
+	// Reject any status code other than 200
+	if code != http.StatusOK {
+		return fmt.Errorf("discovery status: %d, body: %s", code, discoveryBody)
 	}
 
 	// Define a local structure to capture JSON response fields
@@ -113,7 +124,7 @@ func (c *Client) updateAccessToken() error {
 	}
 
 	// Unmarshal the JSON response into the data structure
-	err = resp.UnmarshalJson(&data)
+	err = json.Unmarshal(discoveryBody, &data)
 
 	// Return on JSON parsing errors
 	if err != nil {
@@ -134,15 +145,33 @@ func (c *Client) updateAccessToken() error {
 		return err
 	}
 
-	// Send a POST request to refresh the access token
-	response, err := client.R().
-		SetHeader("Content-Type", "application/json").
-		SetBody(jsonBody).
-		Post(tokenRefreshURL + data.Firebase.APIKey)
+	// Build a POST request to refresh the access token
+	tokenReq, err := http.NewRequest(http.MethodPost, tokenRefreshURL+data.Firebase.APIKey, bytes.NewReader(jsonBody))
 
-	// Handle errors indicating session expiration
+	// Return immediately if request creation fails
 	if err != nil {
+		return err
+	}
+
+	// Set the Content-Type header on the request
+	tokenReq.Header.Set("Content-Type", "application/json")
+
+	// Send the token refresh request
+	tokenBody, code, err := c.send(tokenReq)
+
+	// Return on any network or request error
+	if err != nil {
+		return err
+	}
+
+	// Handle a refused refresh token, which indicates session expiration
+	if code == http.StatusBadRequest {
 		return errors.New("your session has expired. A new refresh token is required")
+	}
+
+	// Reject any other status code besides 200
+	if code != http.StatusOK {
+		return fmt.Errorf("token refresh status: %d, body: %s", code, tokenBody)
 	}
 
 	// Define a local structure to capture the new access token
@@ -151,7 +180,7 @@ func (c *Client) updateAccessToken() error {
 	}
 
 	// Unmarshal the JSON response into the tokenData structure
-	err = response.UnmarshalJson(&tokenData)
+	err = json.Unmarshal(tokenBody, &tokenData)
 
 	// Return on JSON parsing errors
 	if err != nil {
