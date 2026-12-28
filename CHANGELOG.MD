@@ -1,3 +1,11 @@
+## 1.2.36
+
+- Add allowed_providers to org auth_config in the resource and data source. Allowed providers set outside Terraform now show as removed in the plan unless the config sets them, instead of being removed silently.
+- Make domain_auto_members optional in org auth_config.
+- Validate cloud account gcp project_id at plan time with the same pattern the API enforces. A config with an invalid project ID now fails terraform plan instead of failing at apply.
+- Fix an expired or invalid refresh_token being ignored. The provider now stops with an error instead of sending requests without a valid token.
+- Bump dependencies and Go to 1.26.12 to patch grpc, x/crypto, x/net, x/text and Go standard library vulnerabilities, and remove the req, quic-go, utls and compress dependencies.
+
 ## 1.2.35
 
 - Add cpln_certificate_generator resource.
