@@ -53,10 +53,13 @@ Optional:
 
 ### `auth_config`
 
-Required:
+Optional:
 
-- **domain_auto_members** (List of String) List of domains which will auto-provision users when authenticating using SAML.
-- **saml_only** (Boolean) Enforce SAML only authentication.
+- **domain_auto_members** (List of String) List of domains which will auto-provision users when authenticating using SAML. Conflicts with `allowed_providers`.
+- **saml_only** (Boolean) Enforce SAML only authentication. Conflicts with `allowed_providers` when `true`. Default: `false`.
+- **allowed_providers** (List of String) The sign-in providers members can use to access the org. Members who sign in with any other provider, including SAML, are denied. Omit to allow every provider. Valid values: `email`, `github`, `google`, or `microsoft`.
+
+~> **Note** When Terraform runs as a user, the API rejects a change to the allowed sign-in methods unless the one that user signed in with is allowed both before and after it. Service accounts are not restricted.
 
 <a id="nestedblock--security"></a>
 
@@ -162,6 +165,27 @@ resource "cpln_gvc" "example" {
 
   locations = ["aws-eu-central-1", "aws-us-west-2"]
 
+}
+
+```
+
+## Example Usage - Allowed Sign-In Providers
+
+```terraform
+
+resource "cpln_org" "example" {
+
+    description = "Example Org"
+
+    auth_config {
+        allowed_providers = ["google", "microsoft"]
+    }
+
+    observability {
+        logs_retention_days    = 30
+        metrics_retention_days = 30
+        traces_retention_days  = 30
+    }
 }
 
 ```

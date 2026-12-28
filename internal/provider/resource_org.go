@@ -9,6 +9,7 @@ import (
 	models "github.com/controlplane-com/terraform-provider-cpln/internal/provider/models/org"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int32validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -32,8 +33,9 @@ var orgOperationLock = &sync.Mutex{}
 
 // Ensure resource implements required interfaces.
 var (
-	_ resource.Resource                = &OrgResource{}
-	_ resource.ResourceWithImportState = &OrgResource{}
+	_ resource.Resource                   = &OrgResource{}
+	_ resource.ResourceWithImportState    = &OrgResource{}
+	_ resource.ResourceWithValidateConfig = &OrgResource{}
 )
 
 /*** Resource Model ***/
@@ -143,15 +145,26 @@ func (or *OrgResource) Schema(ctx context.Context, req resource.SchemaRequest, r
 				NestedObject: schema.NestedBlockObject{
 					Attributes: map[string]schema.Attribute{
 						"domain_auto_members": schema.SetAttribute{
-							Description: "List of domains which will auto-provision users when authenticating using SAML.",
+							Description: "List of domains which will auto-provision users when authenticating using SAML. Conflicts with `allowed_providers`.",
 							ElementType: types.StringType,
-							Required:    true,
+							Optional:    true,
 						},
 						"saml_only": schema.BoolAttribute{
-							Description: "Enforce SAML only authentication.",
+							Description: "Enforce SAML only authentication. Conflicts with `allowed_providers` when `true`. Default: `false`.",
 							Optional:    true,
 							Computed:    true,
 							Default:     booldefault.StaticBool(false),
+						},
+						"allowed_providers": schema.SetAttribute{
+							Description: "The sign-in providers members can use to access the org. Members who sign in with any other provider, including SAML, are denied. Omit to allow every provider. Valid values: `email`, `github`, `google`, or `microsoft`.",
+							ElementType: types.StringType,
+							Optional:    true,
+							Validators: []validator.Set{
+								setvalidator.SizeAtLeast(1),
+								setvalidator.ValueStringsAre(
+									stringvalidator.OneOf("email", "github", "google", "microsoft"),
+								),
+							},
 						},
 					},
 				},
@@ -267,6 +280,57 @@ func (or *OrgResource) Schema(ctx context.Context, req resource.SchemaRequest, r
 				},
 			},
 		},
+	}
+}
+
+// ValidateConfig validates the configuration of the resource.
+func (or *OrgResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
+	// Declare variable to store the resource configuration
+	var config OrgResourceModel
+
+	// Populate config variable from request and capture diagnostics
+	resp.Diagnostics.Append(req.Config.Get(ctx, &config)...)
+
+	// Abort if any diagnostics errors occurred
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	// Convert Terraform list into model blocks using generic helper
+	blocks, ok := BuildList[models.AuthConfigModel](ctx, &resp.Diagnostics, config.AuthConfig)
+
+	// Skip validation if conversion failed or the block is not configured
+	if !ok {
+		return
+	}
+
+	// Take the first (and only) block
+	block := blocks[0]
+
+	// Skip validation if no allowed providers are configured
+	if len(block.AllowedProviders.Elements()) == 0 {
+		return
+	}
+
+	// Construct the path the errors point at
+	allowedProvidersPath := path.Root("auth_config").AtListIndex(0).AtName("allowed_providers")
+
+	// SAML only sign-in leaves no other provider to allow
+	if block.SamlOnly.ValueBool() {
+		resp.Diagnostics.AddAttributeError(
+			allowedProvidersPath,
+			"Invalid Auth Configuration",
+			"The 'allowed_providers' field cannot be used when 'saml_only' is true. Remove one of them.",
+		)
+	}
+
+	// Domains add members only on SAML sign-in, which allowed providers block
+	if len(block.DomainAutoMembers.Elements()) > 0 {
+		resp.Diagnostics.AddAttributeError(
+			allowedProvidersPath,
+			"Invalid Auth Configuration",
+			"The 'allowed_providers' field cannot be used together with 'domain_auto_members', which adds members only when they sign in with SAML. Remove one of them.",
+		)
 	}
 }
 
@@ -594,6 +658,7 @@ func (oro *OrgResourceOperator) buildAuthConfig(state types.List) *client.AuthCo
 	return &client.AuthConfig{
 		DomainAutoMembers: oro.BuildSetString(block.DomainAutoMembers),
 		SamlOnly:          BuildBool(block.SamlOnly),
+		AllowedProviders:  oro.BuildSetString(block.AllowedProviders),
 	}
 }
 
@@ -697,6 +762,7 @@ func (oro *OrgResourceOperator) flattenAuthConfig(input *client.AuthConfig) type
 	block := models.AuthConfigModel{
 		DomainAutoMembers: FlattenSetString(input.DomainAutoMembers),
 		SamlOnly:          types.BoolPointerValue(input.SamlOnly),
+		AllowedProviders:  FlattenSetString(input.AllowedProviders),
 	}
 
 	// Return the successfully created types.List

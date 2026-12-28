@@ -117,6 +117,11 @@ func (d *OrgDataSource) Schema(ctx context.Context, req datasource.SchemaRequest
 							Description: "Enforce SAML only authentication.",
 							Computed:    true,
 						},
+						"allowed_providers": schema.SetAttribute{
+							Description: "The sign-in providers members can use to access the org. Every provider is allowed when not set.",
+							ElementType: types.StringType,
+							Computed:    true,
+						},
 					},
 				},
 				Validators: []validator.List{
