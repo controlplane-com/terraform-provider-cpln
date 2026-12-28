@@ -45,8 +45,8 @@ func TestAccControlPlaneCloudAccount_basic(t *testing.T) {
 	var gcp = CloudAccountResourceTest{
 		resourceName: "cpln_cloud_account.gcp",
 		name:         "cloud-account-gcp" + acctest.RandStringFromCharSet(10, acctest.CharSetAlphaNum),
-		data:         "cpln_gcp_project",
-		updateData:   "cpln_gcp_project_updated",
+		data:         "cpln-gcp-project",
+		updateData:   "cpln-gcp-project-updated",
 	}
 
 	var ngs = CloudAccountResourceTest{

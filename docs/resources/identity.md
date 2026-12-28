@@ -261,7 +261,7 @@ resource "cpln_cloud_account" "example-gcp" {
   }
 
   gcp {
-    project_id = "cpln_gcp_project_1234"
+    project_id = "cpln-gcp-project-1234"
   }
 }
 
