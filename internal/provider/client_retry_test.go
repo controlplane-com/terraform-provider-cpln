@@ -159,14 +159,18 @@ type fakeOutcome struct {
 	err    error
 }
 
-// fakeTransport replays one outcome per attempt, repeating the last one, and records the body each attempt carried.
+// fakeTransport replays one outcome per attempt, repeating the last one, and records each attempt and the body it carried.
 type fakeTransport struct {
 	outcomes []fakeOutcome
+	requests []*http.Request
 	bodies   []string
 }
 
 // RoundTrip records the attempt and returns its outcome.
 func (f *fakeTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	// Record the request this attempt sent
+	f.requests = append(f.requests, req)
+
 	// Record the body this attempt carried
 	body := ""
 	if req.Body != nil {
